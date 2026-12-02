@@ -1,0 +1,44 @@
+name: Android Signed Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Prepare private signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.WRT_RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "Missing repository secret WRT_RELEASE_KEYSTORE_BASE64" >&2
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/wrt-release.jks"
+          chmod 600 "$RUNNER_TEMP/wrt-release.jks"
+      - name: Build signed release APK
+        env:
+          WRT_RELEASE_STORE_FILE: ${{ runner.temp }}/wrt-release.jks
+          WRT_RELEASE_STORE_PASSWORD: ${{ secrets.WRT_RELEASE_STORE_PASSWORD }}
+          WRT_RELEASE_KEY_ALIAS: ${{ secrets.WRT_RELEASE_KEY_ALIAS }}
+          WRT_RELEASE_KEY_PASSWORD: ${{ secrets.WRT_RELEASE_KEY_PASSWORD }}
+        run: gradle assembleRelease
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wrt-droid-signed-release
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
