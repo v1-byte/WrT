@@ -1,3 +1,2 @@
--keep class io.flutter.** { *; }
 -keep class com.frostbyte.wrt.** { *; }
 -dontwarn io.flutter.embedding.**
