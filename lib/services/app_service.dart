@@ -15,7 +15,7 @@ class AppService {
 
       final list = <AppInfoModel>[];
       for (final a in raw) {
-        final pkg = a.packageName ?? '';
+        final pkg = a.packageName;
         if (pkg.isEmpty) continue;
 
         final isSys = pkg.startsWith('com.android.') ||
@@ -28,7 +28,7 @@ class AppService {
         if (!includeSystem && isSys) continue;
 
         list.add(AppInfoModel(
-          name: a.name ?? pkg,
+          name: a.name,
           packageName: pkg,
           versionName: a.versionName,
           versionCode: a.versionCode,

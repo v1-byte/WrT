@@ -42,3 +42,12 @@ jobs:
           name: wrt-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
+
+      - name: Build APK (release)
+        run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wrt-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
