@@ -80,6 +80,19 @@
                 android:value="User-started floating status panel showing active privacy tools."/>
         </service>
 
+        <service
+            android:name=".vpn.WrtVpnService"
+            android:exported="false"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:foregroundServiceType="specialUse">
+            <intent-filter>
+                <action android:name="android.net.VpnService"/>
+            </intent-filter>
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-started local VPN that can route device traffic through a user-selected SOCKS5 proxy, or route DNS and set the system HTTP proxy."/>
+        </service>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

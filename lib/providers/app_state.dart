@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/app_info.dart';
 import '../models/device_profile.dart';
 import '../models/identity_profile.dart';
+import '../models/network_setup.dart';
 import '../models/proxy_entry.dart';
 import '../models/scenario_preset.dart';
 import '../models/saved_location.dart';
@@ -66,6 +67,9 @@ class AppState extends ChangeNotifier {
   /// Setting profil (nama/IP/lokasi/email perangkat). Bila lengkap, dipakai
   /// otomatis oleh WRT Web di setiap situs.
   DeviceProfile deviceProfile = DeviceProfile.empty;
+
+  /// Setting jaringan: mode (tanpa VPN / VPN lokal), proxy pilihan, DNS publik.
+  NetworkSetup networkSetup = NetworkSetup.defaults;
 
   bool loadingApps = false;
   bool loadingProfiles = false;
@@ -132,6 +136,8 @@ class AppState extends ChangeNotifier {
       savedLocations = await _locationService.loadSaved();
       activeLocation = await _locationService.loadActive();
       deviceProfile = await _deviceProfileService.load();
+      networkSetup =
+          NetworkSetup.fromJsonString(prefs.getString(PrefsKeys.networkSetup));
       proxies = await proxyStore.load();
       proxyFailover = await proxyStore.loadFailover();
       scenarios = ScenarioPreset.decodeList(prefs.getString(PrefsKeys.scenarios));
@@ -446,6 +452,166 @@ class AppState extends ChangeNotifier {
     deviceProfile = p.trimmed();
     await _deviceProfileService.save(deviceProfile);
     notifyListeners();
+  }
+
+  // ---- Setting jaringan (proxy / IP + DNS publik, VPN lokal) ----
+  Future<void> setNetworkSetup(NetworkSetup s) async {
+    networkSetup = s;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(PrefsKeys.networkSetup, s.toJsonString());
+    notifyListeners();
+  }
+
+  /// Mematikan VPN lokal (aman dipanggil walau tidak menyala).
+  Future<void> stopNetworkVpn() async {
+    await NativeBridge.vpnStop();
+    notifyListeners();
+  }
+
+  /// Menerapkan [networkSetup]:
+  /// - Proxy pilihan dipasang di profil identitas aktif, jadi WRT Web memakainya
+  ///   (semua skema proxy, termasuk yang berlogin).
+  /// - Mode VPN + SOCKS5: tun2socks meneruskan rute IPv4/IPv6 melalui SOCKS5.
+  /// - Proxy lain: jalur lama (DNS IPv4 UDP/53 + proxy HTTP sistem bila cocok).
+  /// - Mode tanpa VPN: VPN dimatikan; DNS tidak bisa diubah per aplikasi.
+  /// Hasilnya jujur: apa yang berlaku dan apa yang tidak.
+  Future<NetworkApplyResult> applyNetworkSetup() async {
+    final s = networkSetup;
+    final done = <String>[];
+    final notes = <String>[];
+
+    final dnsErr = s.dnsError;
+    if (dnsErr != null) return NetworkApplyResult(ok: false, notes: [dnsErr]);
+
+    final entry = s.proxyId.isEmpty
+        ? null
+        : proxies.where((e) => e.id == s.proxyId).firstOrNull;
+    if (s.proxyId.isNotEmpty && entry == null) {
+      return const NetworkApplyResult(
+        ok: false,
+        notes: ['Proxy pilihan sudah tidak ada di Daftar proxy. Pilih lagi.'],
+      );
+    }
+    if (entry != null && !entry.enabled) {
+      notes.add('Proxy "${entry.label}" sedang dinonaktifkan di Daftar proxy, '
+          'jadi WRT Web memakai proxy lain / tidak memakainya.');
+    }
+
+    // 1. WRT Web: proxy lewat profil identitas aktif.
+    final base = activeProfile;
+    if (base == null) {
+      notes.add('Belum ada profil identitas aktif, jadi proxy belum dipasang di WRT Web.');
+    } else {
+      await saveProfile(base.copyWith(proxyId: s.proxyId, proxy: ''));
+      done.add(entry == null
+          ? 'WRT Web: tanpa proxy.'
+          : 'WRT Web: memakai proxy ${entry.label}.');
+    }
+
+    // 2. Mode jaringan.
+    if (s.mode == NetworkMode.webview) {
+      await NativeBridge.vpnStop();
+      done.add('Tanpa VPN: proxy hanya berlaku di WRT Web.');
+      notes.add('Aplikasi lain tetap memakai IP dan DNS jaringan biasa. Untuk DNS '
+          'tanpa VPN, atur Private DNS di pengaturan HP.');
+      return NetworkApplyResult(ok: true, done: done, notes: notes);
+    }
+
+    final granted = await NativeBridge.vpnPrepare();
+    if (!granted) {
+      notes.add('Izin VPN tidak diberikan, jadi VPN lokal tidak menyala.');
+      return NetworkApplyResult(ok: false, done: done, notes: notes);
+    }
+    final fullTunnel = usesTun2SocksFullTunnel(entry);
+    ProxyCredentials? tunnelCredentials;
+    if (fullTunnel && entry!.hasAuth) {
+      tunnelCredentials = await proxyStore.credentials(entry!.id);
+      if (tunnelCredentials == null) {
+        await NativeBridge.vpnStop();
+        return NetworkApplyResult(
+          ok: false,
+          done: done,
+          notes: const [
+            'Kredensial SOCKS5 tidak ditemukan di penyimpanan aman. Simpan ulang login proxy lalu coba lagi.',
+          ],
+        );
+      }
+    }
+    String proxyHost = '';
+    var proxyPort = 0;
+    if (entry != null && entry.enabled) {
+      if (fullTunnel) {
+        proxyHost = entry.host;
+        proxyPort = entry.port;
+      } else {
+        final problem = vpnProxyProblem(entry);
+        if (problem == null) {
+          proxyHost = entry.host;
+          proxyPort = entry.port;
+        } else {
+          notes.add(problem);
+        }
+      }
+    }
+    try {
+      final accepted = await NativeBridge.vpnStart(
+        dns: s.dnsServers,
+        proxyHost: proxyHost,
+        proxyPort: proxyPort,
+        fullTunnel: fullTunnel,
+        proxyUsername: tunnelCredentials?.username ?? '',
+        proxyPassword: tunnelCredentials?.password ?? '',
+      );
+      if (!accepted) {
+        await NativeBridge.vpnStop();
+        notes.add('Permintaan menyalakan layanan VPN ditolak Android.');
+        return NetworkApplyResult(ok: false, done: done, notes: notes);
+      }
+    } on PlatformException catch (e) {
+      await NativeBridge.vpnStop();
+      notes.add('VPN gagal menyala: ${e.message ?? e.code}');
+      return NetworkApplyResult(ok: false, done: done, notes: notes);
+    }
+    Map<String, dynamic> st = {};
+    for (var i = 0; i < 8; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      st = await NativeBridge.vpnStatus();
+      if (st['running'] == true || st['error'] != null) break;
+    }
+    notifyListeners();
+    if (st['running'] != true) {
+      notes.add('VPN gagal menyala: ${st['error'] ?? 'tidak ada respons dari layanan VPN'}');
+      return NetworkApplyResult(ok: false, done: done, notes: notes);
+    }
+    if (fullTunnel) {
+      done.add('Terowongan penuh tun2socks menyala melalui SOCKS5 $proxyHost:$proxyPort. '
+          'Rute IPv4 dan IPv6 aplikasi diteruskan melalui proxy.');
+      notes.add('Aplikasi WRT sendiri dikecualikan untuk mencegah koneksi ke proxy '
+          'berputar kembali ke VPN. UDP perlu didukung server SOCKS5; bila tidak, '
+          'aplikasi yang mengandalkan UDP dapat gagal tersambung. Ping/ICMP tidak '
+          'diteruskan dan akses ke jaringan lokal mungkin tidak tersedia.');
+    } else {
+      done.add('VPN lokal menyala. DNS ${s.dnsServers.join(', ')} dipakai untuk '
+          'kueri DNS IPv4 UDP/53 yang diarahkan ke DNS VPN.');
+    }
+    if (!fullTunnel && proxyHost.isNotEmpty) {
+      if (st['proxy'] != null) {
+        done.add('Proxy sistem: $proxyHost:$proxyPort.');
+        notes.add('Hanya aplikasi yang mengikuti proxy sistem yang ikut berubah IP-nya '
+            '(mis. Chrome). Aplikasi yang mengabaikannya tetap memakai IP biasa.');
+      } else {
+        notes.add('Proxy sistem butuh Android 10 ke atas, jadi hanya WRT Web yang '
+            'memakai proxy.');
+      }
+    }
+    if (!fullTunnel) {
+      notes.add('Bila "Private DNS" HP diset ke nama host tertentu, pengaturan itu '
+          'mengalahkan DNS di sini. Ubah ke Mati atau Otomatis.');
+      notes.add('DNS lewat TCP/53 dan IPv6 belum ditangani. VPN lokal ini bukan '
+          'terowongan penuh untuk seluruh lalu lintas aplikasi. Pilih proxy SOCKS5 '
+          'agar tun2socks meneruskan rute IPv4/IPv6.');
+    }
+    return NetworkApplyResult(ok: true, done: done, notes: notes);
   }
 
   static bool _sameCoord(Object? v, double b) =>

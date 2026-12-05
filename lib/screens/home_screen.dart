@@ -12,6 +12,8 @@ import 'readiness_screen.dart';
 import '../providers/app_state.dart';
 import '../widgets/copilot_sheet.dart';
 import '../widgets/help_sheet.dart';
+import '../widgets/brand_icons.dart';
+import 'device_profile_screen.dart';
 import 'features_screen.dart';
 import 'droid_mode_screen.dart';
 import 'settings_screen.dart';
@@ -129,6 +131,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ],
         ),
         actions: [
+          if (app.deviceProfile.isComplete)
+            IconButton(
+              tooltip: 'Profil aktif: ${app.deviceProfile.name}',
+              icon: const FloatingSatelliteIcon(),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const DeviceProfileScreen()),
+              ),
+            ),
           IconButton(
             icon: const Icon(Icons.help_outline),
             tooltip: 'Bantuan: cara memakai',
@@ -168,15 +178,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           : NavigationBar(
               selectedIndex: _index,
               onDestinationSelected: _select,
-              destinations: const [
+              destinations: [
                 NavigationDestination(
-                  icon: Icon(Icons.language_outlined),
-                  selectedIcon: Icon(Icons.language),
+                  icon: const GlobeNavIcon(selected: false),
+                  selectedIcon: const GlobeNavIcon(selected: true),
                   label: 'WRT Web',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.android_outlined),
-                  selectedIcon: Icon(Icons.android),
+                  icon: const AndroidGearNavIcon(selected: false),
+                  selectedIcon: const AndroidGearNavIcon(selected: true),
                   label: 'WRT Droid',
                 ),
               ],
@@ -233,16 +243,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           selectedIndex: _index,
           onDestinationSelected: _select,
           extended: isWideWidth(context) && MediaQuery.sizeOf(context).width >= 1100,
-          destinations: const [
+          destinations: [
             NavigationRailDestination(
-              icon: Icon(Icons.language_outlined),
-              selectedIcon: Icon(Icons.language),
-              label: Text('WRT Web'),
+              icon: const GlobeNavIcon(selected: false),
+              selectedIcon: const GlobeNavIcon(selected: true),
+              label: const Text('WRT Web'),
             ),
             NavigationRailDestination(
-              icon: Icon(Icons.android_outlined),
-              selectedIcon: Icon(Icons.android),
-              label: Text('WRT Droid'),
+              icon: const AndroidGearNavIcon(selected: false),
+              selectedIcon: const AndroidGearNavIcon(selected: true),
+              label: const Text('WRT Droid'),
             ),
           ],
         ),

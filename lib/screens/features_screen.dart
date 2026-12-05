@@ -6,6 +6,7 @@ import 'device_profile_screen.dart';
 import 'history_screen.dart';
 import 'leak_score_screen.dart';
 import 'location_screen.dart';
+import 'network_setup_screen.dart';
 import 'proxy_manager_screen.dart';
 import 'readiness_screen.dart';
 import 'scenario_screen.dart';
@@ -49,6 +50,13 @@ class FeaturesScreen extends StatelessWidget {
           desc: 'Paket pengaturan (lokasi, bahasa, proxy) yang bisa dipakai '
               'dengan satu ketukan.',
           page: () => const ScenarioScreen(),
+        ),
+        _Feature(
+          icon: Icons.vpn_lock,
+          title: 'Setting jaringan',
+          desc: 'Pilih IP keluar (proxy) dan DNS publik, dengan atau tanpa '
+              'VPN lokal.',
+          page: () => const NetworkSetupScreen(),
         ),
         _Feature(
           icon: Icons.dns_outlined,

@@ -209,4 +209,52 @@ class NativeBridge {
   /// Membuka pemasang sistem untuk APK di cache aplikasi.
   static Future<void> installApk(String path) =>
       _ch.invokeMethod('installApk', {'path': path});
+
+  // ---- VPN lokal (DNS-only atau tun2socks full tunnel) ----
+
+  /// Dialog izin VPN sistem. true = diizinkan.
+  static Future<bool> vpnPrepare() async {
+    try {
+      return await _ch.invokeMethod<bool>('vpnPrepare') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Menyalakan VPN lokal. Full tunnel saat SOCKS5 dipilih; kredensial hanya
+  /// diteruskan sementara ke Android dan tidak disimpan oleh bridge.
+  static Future<bool> vpnStart({
+    required List<String> dns,
+    String proxyHost = '',
+    int proxyPort = 0,
+    bool fullTunnel = false,
+    String proxyUsername = '',
+    String proxyPassword = '',
+  }) async {
+    final r = await _ch.invokeMethod<bool>('vpnStart', {
+      'dns': dns,
+      'proxyHost': proxyHost,
+      'proxyPort': proxyPort,
+      'fullTunnel': fullTunnel,
+      'proxyUsername': proxyUsername,
+      'proxyPassword': proxyPassword,
+    });
+    return r ?? false;
+  }
+
+  static Future<void> vpnStop() async {
+    try {
+      await _ch.invokeMethod('vpnStop');
+    } catch (_) {}
+  }
+
+  /// running, dns, proxy, fullTunnel, engineRunning, error, queries, failures.
+  static Future<Map<String, dynamic>> vpnStatus() async {
+    try {
+      final r = await _ch.invokeMethod<Map>('vpnStatus');
+      return Map<String, dynamic>.from(r ?? {});
+    } catch (_) {
+      return {};
+    }
+  }
 }

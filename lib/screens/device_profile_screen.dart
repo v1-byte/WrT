@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/device_catalog.dart';
 import '../models/device_profile.dart';
+import '../models/network_setup.dart';
 import '../providers/app_state.dart';
 import '../services/device_profile_service.dart';
 import '../services/ip_guard.dart';
 import '../services/profile_strength.dart';
 import '../widgets/apply_profile_button.dart';
 import '../widgets/device_picker_sheet.dart';
+import 'network_setup_screen.dart';
 
 /// Setting profil: isi nama, IP, lokasi, dan email perangkat (login Chrome).
 /// Setelah semua terisi dan disimpan, tampilkan profil. Profil lengkap dipakai
@@ -260,6 +262,8 @@ class _DeviceProfileScreenState extends State<DeviceProfileScreen> {
           ),
         ),
         const SizedBox(height: 8),
+        _networkCard(context),
+        const SizedBox(height: 8),
         p.spec != null ? _specCard(p.spec!) : _unknownModelNote(p.name),
         const SizedBox(height: 16),
         Text('Yang terbaca situs di WRT Web', style: theme.textTheme.titleSmall),
@@ -303,6 +307,37 @@ class _DeviceProfileScreenState extends State<DeviceProfileScreen> {
           label: const Text('Ubah'),
         ),
       ],
+    );
+  }
+
+  Widget _networkCard(BuildContext context) {
+    final app = context.watch<AppState>();
+    final n = app.networkSetup;
+    final proxy = app.proxies.where((e) => e.id == n.proxyId).firstOrNull;
+    final proxyText = proxy == null
+        ? 'Tanpa proxy'
+        : '${proxy.label}${proxy.exitIp != null ? ' · IP ${proxy.exitIp}' : ''}';
+    return Card(
+      child: Column(
+        children: [
+          _row(Icons.vpn_lock, 'Mode jaringan',
+              n.mode == NetworkMode.vpn ? 'VPN lokal' : 'Tanpa VPN'),
+          const Divider(height: 1),
+          _row(Icons.swap_horiz, 'IP keluar / proxy', proxyText),
+          const Divider(height: 1),
+          _row(Icons.dns_outlined, 'DNS publik',
+              n.dnsServers.isEmpty ? 'Belum diatur' : n.dnsServers.join(', ')),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.tune),
+            title: const Text('Atur IP, proxy dan DNS'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const NetworkSetupScreen()),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

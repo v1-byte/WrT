@@ -2,6 +2,7 @@ package com.frostbyte.wrt
 
 import android.content.Intent
 import android.net.Uri
+import android.net.VpnService
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -18,6 +19,8 @@ import com.frostbyte.wrt.location.MockLocationService
 import com.frostbyte.wrt.location.MockLocationState
 import com.frostbyte.wrt.overlay.OverlayService
 import com.frostbyte.wrt.overlay.OverlayState
+import com.frostbyte.wrt.vpn.WrtVpnService
+import com.frostbyte.wrt.vpn.WrtVpnState
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import androidx.webkit.ProxyConfig
@@ -31,6 +34,8 @@ class MainActivity : FlutterFragmentActivity() {
     private var channel: MethodChannel? = null
     private var pendingShared: String? = null
     private var pendingFloatAction: String? = null
+    private var pendingVpnResult: MethodChannel.Result? = null
+    private val reqVpn = 7002
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -329,6 +334,57 @@ class MainActivity : FlutterFragmentActivity() {
                             }
                         }
                     }
+                    "vpnPrepare" -> {
+                        // Dialog izin VPN sistem; true bila sudah/akan diberikan.
+                        val i = VpnService.prepare(this)
+                        if (i == null) {
+                            result.success(true)
+                        } else if (pendingVpnResult != null) {
+                            result.error("busy", "Permintaan izin VPN masih berjalan", null)
+                        } else {
+                            pendingVpnResult = result
+                            try {
+                                @Suppress("DEPRECATION")
+                                startActivityForResult(i, reqVpn)
+                            } catch (e: Exception) {
+                                pendingVpnResult = null
+                                result.error("VPN_PREPARE", e.message, null)
+                            }
+                        }
+                    }
+                    "vpnStart" -> {
+                        if (VpnService.prepare(this) != null) {
+                            result.error("NO_PERMISSION", "Izin VPN belum diberikan", null)
+                        } else {
+                            val dns = call.argument<List<String>>("dns") ?: emptyList()
+                            val i = Intent(this, WrtVpnService::class.java)
+                                .setAction(WrtVpnService.ACTION_START)
+                                .putStringArrayListExtra(WrtVpnService.EXTRA_DNS, ArrayList(dns))
+                                .putExtra(WrtVpnService.EXTRA_PROXY_HOST, call.argument<String>("proxyHost") ?: "")
+                                .putExtra(WrtVpnService.EXTRA_PROXY_PORT, call.argument<Int>("proxyPort") ?: 0)
+                                .putExtra(WrtVpnService.EXTRA_FULL_TUNNEL, call.argument<Boolean>("fullTunnel") ?: false)
+                                .putExtra(WrtVpnService.EXTRA_PROXY_USERNAME, call.argument<String>("proxyUsername") ?: "")
+                                .putExtra(WrtVpnService.EXTRA_PROXY_PASSWORD, call.argument<String>("proxyPassword") ?: "")
+                            try {
+                                ContextCompat.startForegroundService(this, i)
+                                result.success(true)
+                            } catch (e: Exception) {
+                                result.error("VPN_START", e.message, null)
+                            }
+                        }
+                    }
+                    "vpnStop" -> {
+                        val i = Intent(this, WrtVpnService::class.java)
+                            .setAction(WrtVpnService.ACTION_STOP)
+                        try {
+                            startService(i)
+                        } catch (_: Exception) {
+                        }
+                        result.success(true)
+                    }
+                    "vpnStatus" -> {
+                        result.success(WrtVpnState.snapshot())
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -384,6 +440,16 @@ class MainActivity : FlutterFragmentActivity() {
         } catch (e: Exception) {
             mapOf("online" to false, "type" to "error", "label" to (e.message ?: "error"))
         }
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == reqVpn) {
+            pendingVpnResult?.success(resultCode == RESULT_OK)
+            pendingVpnResult = null
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onResume() {

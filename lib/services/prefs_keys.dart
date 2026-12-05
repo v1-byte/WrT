@@ -13,6 +13,7 @@ class PrefsKeys {
   static const autoStatusOverlay = 'wrt_auto_status_overlay';
   static const recordEnabled = 'wrt_record_enabled';
   static const deviceProfile = 'wrt_device_profile';
+  static const networkSetup = 'wrt_network_setup_v1';
   static const ipGuard = 'wrt_ip_guard';
   static const autoApplyProfile = 'wrt_auto_apply_profile';
   static const scenarios = 'wrt_scenarios_v1';

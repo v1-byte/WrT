@@ -1,5 +1,14 @@
 # WRT — Wireless Rooted Tool (Flutter) v1.17.0
 
+## Fitur jaringan dan status implementasi
+- **Setting jaringan** (Semua fitur → Setting jaringan, juga di layar Setting profil): pilih mode **Tanpa VPN** atau **VPN lokal**, pilih IP keluar dari katalog proxy (Daftar proxy, atau tambah manual), dan pilih DNS publik (Cloudflare, Google, Quad9, AdGuard, OpenDNS, CleanBrowsing, atau ketik sendiri)
+  - Tanpa VPN: proxy hanya untuk WRT Web (semua skema proxy). DNS tidak bisa diatur per aplikasi; layar menyediakan nama host Private DNS untuk disalin ke pengaturan HP
+  - **SOCKS5 + VPN lokal**: mesin tun2socks native Hev meneruskan rute IPv4 dan IPv6 perangkat melalui SOCKS5, termasuk kredensial dari penyimpanan aman. Server SOCKS5 harus mendukung UDP untuk aplikasi yang memakai UDP. Aplikasi WRT sendiri dikecualikan agar koneksi ke server proxy tidak berputar kembali ke VPN; WRT Web memakai proxy profilnya sendiri. ICMP/ping tidak diteruskan dan akses jaringan lokal mungkin tidak tersedia.
+  - **Tanpa SOCKS5**: VPN lokal tetap pada jalur DNS IPv4 UDP/53 dan proxy HTTP sistem Android (10+) tanpa login. Hanya aplikasi yang mengikuti proxy sistem yang memakai IP proxy; aplikasi lain tetap memakai IP jaringan biasa. DNS lewat TCP/53 dan IPv6 tidak ditangani pada jalur DNS-only. Private DNS dengan nama host tertentu dapat memilih resolvernya sendiri. HTTPS dan proxy HTTP berlogin hanya berlaku di WRT Web.
+  - WRT tidak membawa daftar proxy bawaan; alamat DNS di katalog adalah milik penyedia dan belum diuji dari aplikasi ini
+  - Mesin tun2socks berasal dari [HevSocks5Tunnel](https://github.com/heiher/hev-socks5-tunnel), commit `5d7cbaaec87b63e55e2d8d85d029c26fa6776c35` (MIT); sumber dan lisensi ada di `android/app/src/main/jni/hev-socks5-tunnel/`. Gradle disiapkan untuk membangun native library pada ARMv7 dan ARM64.
+  - Test pemilihan mode: `test/network_setup_test.dart`. Sumber native berhasil dikompilasi dengan `make` pada Linux, tetapi build APK Android, analisis Dart, dan tes Flutter belum dijalankan karena Flutter/Dart/Android NDK tidak tersedia. Sebelum distribusi, jalankan `flutter analyze`, `flutter test`, `flutter build apk`, lalu uji di perangkat nyata—terutama SOCKS5 berlogin, UDP proxy, IPv4/IPv6, start/stop, dan kebocoran IP.
+
 by **frostbyte. Tech**
 
 Satu APK, dua fitur di bilah bawah:
