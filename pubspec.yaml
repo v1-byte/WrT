@@ -1,0 +1,40 @@
+name: wrt_flutter
+description: WRT (Wireless Rooted Tool) — Flutter, by frostbyte. Tech. Profil identitas, fingerprint, proxy, history, daftar APK.
+publish_to: 'none'
+version: 1.17.0+34
+
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+  flutter: '>=3.27.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  provider: ^6.1.2
+  shared_preferences: ^2.3.2
+  installed_apps: ^1.5.0
+  url_launcher: ^6.3.0
+  flutter_inappwebview: ^6.1.5
+  flutter_secure_storage: ^9.2.2
+  uuid: ^4.5.1
+  intl: ^0.19.0
+  archive: ^3.6.1
+  path_provider: ^2.1.4
+  share_plus: ^10.1.2
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+  geolocator: ^13.0.2
+  local_auth: ^2.3.0
+  http: ^1.2.2
+  crypto: ^3.0.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/wrt_logo.png
