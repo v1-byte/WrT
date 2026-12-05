@@ -33,10 +33,10 @@ class ProxyAuth {
 /// Pasang di `onReceivedHttpAuthRequest` setiap InAppWebView / Headless.
 Future<HttpAuthResponse?> proxyAuthHandler(
   InAppWebViewController controller,
-  URLAuthenticationChallenge challenge,
+  HttpAuthenticationChallenge challenge,
 ) async {
   final ps = challenge.protectionSpace;
-  if (ProxyAuth.shouldAnswer(ps.host, ps.port, challenge.previousFailureCount ?? 0)) {
+  if (ProxyAuth.shouldAnswer(ps.host, ps.port, challenge.previousFailureCount)) {
     final c = ProxyAuth._creds!;
     return HttpAuthResponse(
       username: c.username,
