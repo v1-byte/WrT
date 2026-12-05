@@ -1,0 +1,62 @@
+name: WRT Android Release APK
+
+on:
+  push:
+    branches:
+      - release-apk
+
+permissions:
+  contents: read
+
+jobs:
+  build-release-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          channel: stable
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Prepare release signing key
+        env:
+          WRT_KEYSTORE_BASE64: ${{ secrets.WRT_RELEASE_KEYSTORE_BASE64 }}
+          WRT_KEYSTORE_PASSWORD: ${{ secrets.WRT_RELEASE_STORE_PASSWORD }}
+          WRT_KEY_ALIAS: ${{ secrets.WRT_RELEASE_KEY_ALIAS }}
+        run: |
+          test -n "$WRT_KEYSTORE_BASE64"
+          test -n "$WRT_KEYSTORE_PASSWORD"
+          test -n "$WRT_KEY_ALIAS"
+          printf '%s' "$WRT_KEYSTORE_BASE64" | base64 --decode > android/wrt-release.jks
+          chmod 600 android/wrt-release.jks
+          cat > android/key.properties <<EOF
+          storePassword=$WRT_KEYSTORE_PASSWORD
+          keyPassword=$WRT_KEYSTORE_PASSWORD
+          keyAlias=$WRT_KEY_ALIAS
+          storeFile=../wrt-release.jks
+          EOF
+
+      - name: Build signed release APK
+        run: flutter build apk --release --target-platform android-arm,android-arm64
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wrt-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 7

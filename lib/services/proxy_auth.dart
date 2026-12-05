@@ -36,7 +36,10 @@ Future<HttpAuthResponse?> proxyAuthHandler(
   URLAuthenticationChallenge challenge,
 ) async {
   final ps = challenge.protectionSpace;
-  if (ProxyAuth.shouldAnswer(ps.host, ps.port, challenge.previousFailureCount ?? 0)) {
+  final previousFailures = challenge is HttpAuthenticationChallenge
+      ? challenge.previousFailureCount
+      : 0;
+  if (ProxyAuth.shouldAnswer(ps.host, ps.port, previousFailures)) {
     final c = ProxyAuth._creds!;
     return HttpAuthResponse(
       username: c.username,
