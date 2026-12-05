@@ -1,4 +1,4 @@
-# WRT — Wireless Rooted Tool (Flutter) v1.17.0
+# WRT — Wireless Rooted Tool (Flutter) v1.17.1
 
 by **frostbyte. Tech**
 
