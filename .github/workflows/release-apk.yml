@@ -62,7 +62,13 @@ jobs:
         shell: bash
         run: |
           if [[ -f /tmp/wrt-release-build.log ]]; then
-            tail -n 80 /tmp/wrt-release-build.log > /tmp/wrt-release-diagnostics.log
+            if grep -Fq 'FAILURE: Build failed with an exception' /tmp/wrt-release-build.log; then
+              awk 'index($0, "FAILURE: Build failed with an exception") {printing=1} printing {print; if (++count >= 100) exit}' /tmp/wrt-release-build.log > /tmp/wrt-release-diagnostics.log
+            elif grep -Fq 'What went wrong:' /tmp/wrt-release-build.log; then
+              awk 'index($0, "What went wrong:") {printing=1} printing {print; if (++count >= 100) exit}' /tmp/wrt-release-build.log > /tmp/wrt-release-diagnostics.log
+            else
+              tail -n 80 /tmp/wrt-release-build.log > /tmp/wrt-release-diagnostics.log
+            fi
             sed -i -E '/(password|keystore).*([:=]|is)/I s/.*/[redacted sensitive build log line]/' /tmp/wrt-release-diagnostics.log
             {
               echo '### Release build diagnostics'
