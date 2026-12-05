@@ -24,8 +24,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.29.3'
@@ -33,7 +31,12 @@ jobs:
           cache: true
 
       - name: Install pinned Android NDK
-        run: sdkmanager "ndk;26.3.11579264"
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -maxdepth 3 -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -n "$SDKMANAGER"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "ndk;26.3.11579264"
 
       - name: Get Flutter dependencies
         run: flutter pub get
@@ -59,7 +62,7 @@ jobs:
       - name: Build tun2socks JNI library for ARM32 and ARM64
         run: |
           set -euo pipefail
-          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
           NDK_BUILD="$SDK_ROOT/ndk/26.3.11579264/ndk-build"
           LIBS_OUT="$GITHUB_WORKSPACE/build/app/generated/tun2socks-jniLibs"
           rm -rf "$LIBS_OUT"
@@ -81,7 +84,12 @@ jobs:
 
       - name: Diagnose Android Gradle configuration on failure
         if: failure()
-        run: cd android && ./gradlew :app:tasks --stacktrace
+        run: |
+          if [ -x android/gradlew ]; then
+            cd android && ./gradlew :app:tasks --stacktrace
+          else
+            echo "Gradle diagnostic skipped because Flutter setup did not create android/gradlew."
+          fi
 
       - name: Upload release APK artifact
         uses: actions/upload-artifact@v4
