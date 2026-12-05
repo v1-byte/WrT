@@ -35,6 +35,9 @@ Future<HttpAuthResponse?> proxyAuthHandler(
   InAppWebViewController controller,
   URLAuthenticationChallenge challenge,
 ) async {
+  if (challenge is! HttpAuthenticationChallenge) {
+    return HttpAuthResponse(action: HttpAuthResponseAction.CANCEL);
+  }
   final ps = challenge.protectionSpace;
   if (ProxyAuth.shouldAnswer(ps.host, ps.port, challenge.previousFailureCount)) {
     final c = ProxyAuth._creds!;
