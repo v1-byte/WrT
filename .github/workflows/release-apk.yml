@@ -62,7 +62,7 @@ jobs:
         shell: bash
         run: |
           if [[ -f /tmp/wrt-release-build.log ]]; then
-            grep -Ei 'FAILURE:|What went wrong|Execution failed|Could not |error|exception|caused by:|failed' /tmp/wrt-release-build.log | tail -n 40 > /tmp/wrt-release-diagnostics.log || tail -n 40 /tmp/wrt-release-build.log > /tmp/wrt-release-diagnostics.log
+            tail -n 80 /tmp/wrt-release-build.log > /tmp/wrt-release-diagnostics.log
             sed -i -E '/(password|keystore).*([:=]|is)/I s/.*/[redacted sensitive build log line]/' /tmp/wrt-release-diagnostics.log
             {
               echo '### Release build diagnostics'
@@ -70,7 +70,7 @@ jobs:
               cat /tmp/wrt-release-diagnostics.log
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-            while IFS= read -r line; do
+            tail -n 60 /tmp/wrt-release-diagnostics.log | while IFS= read -r line; do
               line=${line//'%'/'%25'}
               line=${line//$'\r'/'%0D'}
               echo "::error title=Release build diagnostic::$line"
