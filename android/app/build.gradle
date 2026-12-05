@@ -33,11 +33,6 @@ android {
         ndk {
             abiFilters "armeabi-v7a", "arm64-v8a"
         }
-        externalNativeBuild {
-            ndkBuild {
-                arguments "APP_CFLAGS+=-DPKGNAME=com/frostbyte/wrt/vpn -DCLSNAME=Tun2SocksBridge"
-            }
-        }
     }
 
     signingConfigs {
