@@ -35,6 +35,12 @@ android {
         }
     }
 
+    sourceSets {
+        main {
+            jniLibs.srcDir("$buildDir/generated/tun2socks-jniLibs")
+        }
+    }
+
     signingConfigs {
         release {
             if (keystorePropertiesFile.exists()) {
@@ -56,11 +62,6 @@ android {
         }
     }
 
-    externalNativeBuild {
-        ndkBuild {
-            path file("src/main/jni/Android.mk")
-        }
-    }
 }
 
 dependencies {
