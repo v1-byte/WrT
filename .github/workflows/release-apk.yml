@@ -52,7 +52,30 @@ jobs:
           EOF
 
       - name: Build signed release APK
-        run: flutter build apk --release --target-platform android-arm,android-arm64
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter build apk --release --target-platform android-arm,android-arm64 --verbose 2>&1 | tee /tmp/wrt-release-build.log
+
+      - name: Publish build diagnostics
+        if: failure()
+        shell: bash
+        run: |
+          if [[ -f /tmp/wrt-release-build.log ]]; then
+            grep -Ei 'FAILURE:|What went wrong|Execution failed|Could not |error|exception|caused by:|failed' /tmp/wrt-release-build.log | tail -n 40 > /tmp/wrt-release-diagnostics.log || tail -n 40 /tmp/wrt-release-build.log > /tmp/wrt-release-diagnostics.log
+            sed -i -E '/(password|keystore).*([:=]|is)/I s/.*/[redacted sensitive build log line]/' /tmp/wrt-release-diagnostics.log
+            {
+              echo '### Release build diagnostics'
+              echo '```text'
+              cat /tmp/wrt-release-diagnostics.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            while IFS= read -r line; do
+              line=${line//'%'/'%25'}
+              line=${line//$'\r'/'%0D'}
+              echo "::error title=Release build diagnostic::$line"
+            done < /tmp/wrt-release-diagnostics.log
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
