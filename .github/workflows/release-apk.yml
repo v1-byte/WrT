@@ -54,6 +54,10 @@ jobs:
       - name: Build one universal release APK
         run: flutter build apk --release --target-platform android-arm,android-arm64
 
+      - name: Diagnose Android Gradle configuration on failure
+        if: failure()
+        run: cd android && ./gradlew :app:tasks --stacktrace
+
       - name: Upload release APK artifact
         uses: actions/upload-artifact@v4
         with:
