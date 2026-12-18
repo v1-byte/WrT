@@ -332,8 +332,8 @@ internal class LiveRfSampler(
                     registered = ci.isRegistered,
                     cellId = idString(id.cid),
                     mccMnc = if (v28) mccMnc(id.mccString, id.mncString) else null,
-                    // Sebelum Android 10 hanya ada dbm, yang untuk WCDMA diturunkan dari RSCP.
-                    rscp = if (v29) avail(s.rscp) else avail(s.dbm),
+                    // Nilai terukur WCDMA tersedia melalui dbm.
+                    rscp = avail(s.dbm),
                     ecNo = if (v29) avail(s.ecNo) else null,
                 )
             }

@@ -202,7 +202,7 @@ internal class EmeFinderPanel(
         }
 
         position.text = if (src != null) {
-            String.format(Locale.US, "Titik sumber: %.5f, %.5f (±%d m)", src.lat, src.lon, Math.round(src.radius))
+            String.format(Locale.US, "Titik sumber: %.5f, %.5f (±%d m)", src.lat, src.lon, Math.round(src.radiusM))
         } else if (s.mode == WifiDirectionFinder.Mode.SWEEP && s.myLat == null) {
             "Titik posisi butuh GPS. Arah tetap bisa dipakai tanpa GPS."
         } else ""
