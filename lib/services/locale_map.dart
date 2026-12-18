@@ -1,0 +1,48 @@
+/// Bahasa mengikuti lokasi: zona waktu IANA -> locale yang lazim di sana.
+/// Bahasa tidak lagi diatur terpisah; saat lokasi/zona berganti, ini yang dipakai.
+const Map<String, String> _tzLocale = {
+  'Asia/Jakarta': 'id-ID',
+  'Asia/Makassar': 'id-ID',
+  'Asia/Jayapura': 'id-ID',
+  'Asia/Singapore': 'en-SG',
+  'Asia/Kuala_Lumpur': 'ms-MY',
+  'Asia/Bangkok': 'th-TH',
+  'Asia/Ho_Chi_Minh': 'vi-VN',
+  'Asia/Manila': 'en-PH',
+  'Asia/Tokyo': 'ja-JP',
+  'Asia/Seoul': 'ko-KR',
+  'Asia/Shanghai': 'zh-CN',
+  'Asia/Hong_Kong': 'zh-HK',
+  'Asia/Taipei': 'zh-TW',
+  'Asia/Kolkata': 'en-IN',
+  'Asia/Dubai': 'ar-AE',
+  'Asia/Riyadh': 'ar-SA',
+  'Australia/Sydney': 'en-AU',
+  'Australia/Melbourne': 'en-AU',
+  'Pacific/Auckland': 'en-NZ',
+  'Europe/London': 'en-GB',
+  'Europe/Dublin': 'en-IE',
+  'Europe/Paris': 'fr-FR',
+  'Europe/Berlin': 'de-DE',
+  'Europe/Madrid': 'es-ES',
+  'Europe/Rome': 'it-IT',
+  'Europe/Amsterdam': 'nl-NL',
+  'Europe/Istanbul': 'tr-TR',
+  'Europe/Moscow': 'ru-RU',
+  'America/New_York': 'en-US',
+  'America/Chicago': 'en-US',
+  'America/Denver': 'en-US',
+  'America/Los_Angeles': 'en-US',
+  'America/Toronto': 'en-CA',
+  'America/Mexico_City': 'es-MX',
+  'America/Sao_Paulo': 'pt-BR',
+  'America/Argentina/Buenos_Aires': 'es-AR',
+  'Africa/Cairo': 'ar-EG',
+  'Africa/Lagos': 'en-NG',
+  'Africa/Johannesburg': 'en-ZA',
+  'UTC': 'en-US',
+};
+
+/// Locale untuk zona waktu; null bila zona belum dikenal (pemanggil memakai
+/// bahasa yang sudah ada).
+String? localeForTimezone(String tz) => _tzLocale[tz.trim()];

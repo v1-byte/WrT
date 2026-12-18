@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrt_access_label">WRT AI (baca layar)</string>
+    <string name="wrt_access_desc">Memungkinkan tombol AI WRT membaca alamat dan teks yang tampil di aplikasi atau situs yang sedang Anda buka, hanya saat Anda bertanya ke AI. Kolom kata sandi dan kolom isian tidak dibaca. Tidak ada yang dikirim sebelum Anda mengirim pertanyaan. Bila Anda menyalakan Mode Agen di Pengaturan WRT dan memberi tugas, layanan ini juga bisa mengetuk, mengetik, dan menggulir atas perintah AI; setiap langkah menunggu persetujuan Anda, dan kolom kata sandi tidak pernah diisi. Hanya bila Anda menyalakan Mode Visual (mati secara bawaan), layanan ini juga bisa mengambil tangkapan layar untuk layar yang tidak terbaca sebagai teks dan mengirimnya ke penyedia AI pilihan Anda; tangkapan tidak diambil bila ada kolom kata sandi atau layar yang dilindungi.</string>
+</resources>
