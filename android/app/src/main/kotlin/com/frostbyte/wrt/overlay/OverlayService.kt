@@ -2161,7 +2161,6 @@ class OverlayService : Service() {
         /** Keterangan bagian Pemetaan jaringan (peta RF Atlas di dalam kolom). */
         private const val MAP_NOTE =
             "Site, sektor, dan titik ukur seluler dalam 3D. Impor: salin isi CSV atau JSON, lalu ketuk Impor data di peta."
-                "dan disimpan di perangkat ini. Impor: salin isi berkas CSV/JSON dulu, lalu ketuk Impor data di peta."
 
         /** Lapis 2: tanya router tiap 5 detik; pindai jaringan (cadangan) dan coba ulang alamat terkunci tiap 60 detik. */
         private const val LIVE_EVERY_MS = 5_000L
