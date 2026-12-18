@@ -1,7 +1,0 @@
-id,name,kind,networkTechnology,operator,siteId,sectorId,cellId,lat,lon,frequencyMHz,bandwidthMHz,powerDbm,rssiDbm,azimuthDeg,beamwidthDeg,antennaHeightM,antennaScenario,downtiltDeg,sectorRadiusM,servingCellId,rsrpDbm,rscpDbm,rsrqDb,sinrDb,ecNoDb,measuredAt,status,dataSource,notes
-cell-demo-3g,Site demo 3G,cell-site,3G,DemoNet,SITE-DEMO-01,S1,DEMO-3G-C1,-6.1985,106.8162,2100,5,43,-85,330,65,25,urban-macro,4,620,,,,,,,,online,demo,Contoh sintetis; bukan site sungguhan
-cell-demo-4g,Site demo 4G,cell-site,LTE,DemoNet,SITE-DEMO-02,S1,DEMO-LTE-C1,-6.2016,106.82,1800,20,46,-92,105,70,25,urban-macro,5,580,,,,,,,,online,demo,Contoh sintetis; bukan site sungguhan
-cell-demo-5g,Site demo 5G,cell-site,NR,DemoNet,SITE-DEMO-03,S1,DEMO-NR-C1,-6.1986,106.811,3500,100,43,-88,205,60,10,urban-micro,3,410,,,,,,,,online,demo,Tinggi 10 m hanya contoh skenario urban-micro
-meas-demo-3g,Sampel ukur 3G,measurement,UMTS,DemoNet,,,,-6.2008,106.8187,2100,5,0,-88,,,,,,,DEMO-3G-C1,,-88,,,-9,2026-12-17T09:00:00Z,watch,demo,Nilai contoh sintetis; bukan pembacaan modem
-meas-demo-4g,Sampel ukur 4G,measurement,4G,DemoNet,,,,-6.2,106.8174,1800,20,0,-101,,,,,,,DEMO-LTE-C1,-101,,-13,4,,2026-12-17T09:05:00Z,watch,demo,Nilai contoh sintetis; bukan pembacaan modem
-meas-demo-5g,Sampel ukur 5G,measurement,5G,DemoNet,,,,-6.1991,106.8126,3500,100,0,-90,,,,,,,DEMO-NR-C1,-90,,-10,13,,2026-12-17T09:10:00Z,online,demo,Nilai contoh sintetis; bukan pembacaan modem
